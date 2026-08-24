@@ -1,4 +1,5 @@
 services:
+    # Local development database only — production uses an external managed PostgreSQL.
     postgres:
         image: postgres:17-alpine
         ports:
@@ -7,3 +8,8 @@ services:
             POSTGRES_USER: postgres
             POSTGRES_PASSWORD: postgres
             POSTGRES_DB: taskhero
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+
+volumes:
+    postgres_data:

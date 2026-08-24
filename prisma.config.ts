@@ -3,16 +3,18 @@
 import { config } from 'dotenv';
 import { defineConfig, env } from 'prisma/config';
 
-if(process.env.NODE_ENV === 'production') {
-    config({ path: '.env' });
-} else {
-    config({ path: '.env.development' });
+if (!process.env.DATABASE_URL) {
+    if (process.env.NODE_ENV === 'production') {
+        config({ path: '.env' });
+    } else {
+        config({ path: '.env.development' });
+    }
 }
 
 export default defineConfig({
     schema: 'prisma/schema.prisma',
     migrations: {
-        path: 'prisma/migrations/dev',
+        path: 'prisma/migrations',
     },
     datasource: {
         url: env('DATABASE_URL'),

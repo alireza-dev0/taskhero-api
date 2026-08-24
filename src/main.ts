@@ -4,13 +4,14 @@ import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { ValidationExceptionFilter } from './common/filters/validation-exception.filter';
 import { AppValidationPipe } from './common/pipes/validation.pipe';
+import { getCorsOrigins } from './config/cors.config';
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
 
     app.use(cookieParser());
     app.enableCors({
-        origin: true,
+        origin: getCorsOrigins(),
         credentials: true,
     });
     app.useGlobalPipes(new AppValidationPipe());
