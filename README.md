@@ -1,98 +1,135 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# TaskHero API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend API for TaskHero — manage user accounts, projects, and tasks.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Each user can only access their own projects and tasks.
 
-## Description
+## Stack
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- NestJS 11
+- Prisma 7 + PostgreSQL
+- JWT (`access_token` cookie, 1-day expiry)
+- Passport JWT
+- Swagger
 
-## Project setup
+## Prerequisites
+
+- Node.js 20+
+- pnpm 11
+- Docker (for local database)
+
+## Local setup
+
+### 1. Database
+
+From this directory:
 
 ```bash
-$ pnpm install
+docker compose -f compose.yml up -d
 ```
 
-## Compile and run the project
+PostgreSQL runs on `localhost:5432` (`postgres` / `postgres` / database `taskhero`).
+
+### 2. Environment variables
 
 ```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
+cp .env.example .env.development
 ```
 
-## Run tests
+In development, Prisma reads `.env.development`. Set at least:
+
+```env
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/taskhero
+JWT_SECRET=a-long-random-secret
+PORT=7700
+FRONT_URL=http://localhost:3000
+NODE_ENV=development
+```
+
+### 3. Dependencies and migrations
 
 ```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+pnpm install
+pnpm prisma:generate
+pnpm prisma:migrate:dev
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 4. Run
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+pnpm start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+API: [http://localhost:7700](http://localhost:7700)
 
-## Resources
+Swagger: [http://localhost:7700/docs](http://localhost:7700/docs)
 
-Check out a few resources that may come in handy when working with NestJS:
+Health check: `GET /health`
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## Scripts
 
-## Support
+| Command | Description |
+| --- | --- |
+| `pnpm start:dev` | Development with watch |
+| `pnpm start:debug` | Development with debugger |
+| `pnpm build` | Production build |
+| `pnpm start:prod` | Run production build |
+| `pnpm prisma:generate` | Generate Prisma Client |
+| `pnpm prisma:migrate:dev` | Run migrations in development |
+| `pnpm prisma:migrate:deploy` | Apply migrations in production |
+| `pnpm lint` | Lint |
+| `pnpm test` | Unit tests |
+| `pnpm test:e2e` | E2E tests |
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Authentication
 
-## Stay in touch
+- Sign up: `POST /auth/sign-up` — `name`, `email`, `password`
+- Sign in: `POST /auth/sign-in` — `email`, `password`
+- Log out: `POST /auth/logout`
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+The token is stored in an httpOnly cookie named `access_token`. There is no OTP, social login, email verification, or refresh token.
 
-## License
+Frontend requests must send credentials (cookies). CORS origins come from `FRONT_URL` (comma-separated for multiple origins). In development, if `FRONT_URL` is empty, all origins are allowed.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Endpoints
+
+All routes below except auth and health require a valid cookie.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/health` | Service health |
+| `POST` | `/auth/sign-up` | Sign up |
+| `POST` | `/auth/sign-in` | Sign in |
+| `POST` | `/auth/logout` | Log out |
+| `GET` | `/users/me` | Current user |
+| `PATCH` | `/users/me` | Update profile |
+| `GET` | `/projects` | List projects |
+| `POST` | `/projects` | Create project |
+| `GET` | `/projects/:id` | Get project |
+| `PATCH` | `/projects/:id` | Update project |
+| `DELETE` | `/projects/:id` | Delete project (and its tasks) |
+| `GET` | `/projects/:projectId/tasks` | List tasks |
+| `POST` | `/projects/:projectId/tasks` | Create task |
+| `GET` | `/projects/:projectId/tasks/:id` | Get task |
+| `PATCH` | `/projects/:projectId/tasks/:id` | Update task |
+| `DELETE` | `/projects/:projectId/tasks/:id` | Delete task |
+| `GET` | `/dashboard` | Project and task stats |
+
+Task priority: `LOW` | `MEDIUM` | `HIGH`  
+Task status: `TODO` | `IN_PROGRESS` | `DONE`
+
+Validation messages are returned in Persian.
+
+## Architecture
+
+Business logic lives in controllers and talks directly to `PrismaService`. There is no separate service or repository layer.
+
+```
+Controller → PrismaService → PostgreSQL
+```
+
+## Docker
+
+The API image applies migrations on startup and listens on port `7700`.
+
+To run the full product (API + web), use `docker-compose.yml` at the monorepo root. In production, the database is external — set `DATABASE_URL` in `taskhero-api/.env`.
