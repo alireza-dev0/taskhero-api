@@ -8,4 +8,4 @@ echo "Applying database migrations..."
 npx prisma migrate deploy
 
 echo "Starting TaskHero API..."
-exec node dist/main
+exec node dist/main.js
